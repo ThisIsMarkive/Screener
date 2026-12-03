@@ -1,0 +1,49 @@
+# 기업 페이지 가치평가 규칙. 회사와 무관한 일반 규칙만 둔다.
+# 회사별 금액·인용문은 config/company/{ticker}.yaml에 적고, 그 값이 어느 규칙에 해당하는지만 표시한다.
+
+# 투하자본 = 자본총계 + 이자부부채 − 비영업자산
+invested_capital:
+  # 재무상태표 계정(config/account_map.yaml 필드) → 투하자본 입력 항목과 분류.
+  assets:
+    cash: {field: cash, classification: nonoperating, label: 현금및현금성자산}
+    short_term_financial_assets: {field: short_term_investments, classification: nonoperating, label: 단기금융자산}
+    long_term_financial_assets: {field: long_term_financial_assets, classification: nonoperating, label: 장기금융자산}  # 리스채권 포함
+    investments_in_associates: {field: investments_in_associates, classification: nonoperating, label: 관계기업투자}
+  # 비영업자산 계정 중 영업 관련이 사업보고서로 확인되는 금액은 영업자산으로 남긴다.
+  # 회사 입력 파일의 주석 항목에 operating_exception: {rule, account}를 붙여 쓴다.
+  operating_exceptions:
+    restricted_assets:
+      label: 사용제한 자산
+      basis: "형태(현금·금융상품, 장기·단기)와 상관없이 사용이 제한된 자산은 영업자산(2026-12-03 결정)"
+      applies_to: [cash, short_term_financial_assets, long_term_financial_assets]
+
+# 개별 베타(기업 페이지). 품질 기준에 하나라도 못 미치면 fallback을 쓰고 회귀값은 참고로만 보인다.
+beta:
+  window_years: 2
+  frequency: W          # W 주간, M 월간
+  market_index: KS11
+  market_index_label: KOSPI
+  min_r_squared: 0.10
+  min_t: 2.0
+  min_observations: 52
+  fallback: 1.0
+  fallback_label: 스크리닝과 같은 베타
+
+# DCF 기본 가정(예시용). 지원 값 외에는 오류로 멈춘다.
+dcf:
+  horizon_years: 5
+  revenue_growth: g                                   # 장기성장률 g와 같게
+  hold_base_year: [operating_margin, invested_capital_turnover]
+  ronic: wacc                                         # 민감도 표의 칸마다도 RONIC = WACC
+  disclaimer: 예시용 기본 가정이며 투자 의견이 아님
+  sensitivity_step: 0.01                              # WACC·r 민감도 간격(기준값 ±2칸)
+  sensitivity_g: [0.0, 0.01, 0.02, 0.03, 0.04]        # 잔존 성장률 g 민감도(0~4%)
+
+# WACC 가중치의 순차입금 = 이자부부채 − 아래 계정(현금성 자산만). 다른 비영업자산은 주주가치 조정에서만 더한다.
+wacc:
+  net_debt_deducts: [cash, short_term_financial_assets]
+
+# 예측 세율(WACC 세후 타인자본비용, DCF NOPAT). 법정세율표의 해당 귀속연도 값이어야 한다.
+forecast_tax:
+  rate: 0.275
+  statutory_year: 2026

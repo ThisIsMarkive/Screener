@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "screener"
+version = "0.1.0"
+description = "실적 대비 저평가 기업 스크리닝과 맥킨지 가치 결정 공식 기반 판정"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "scipy", "pyyaml", "plotly", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+data = ["finance-datareader"]  # 시세. DART는 표준 라이브러리로 호출
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = ["live: 실제 DART·시세 서버 호출(python -m pytest -m live)"]

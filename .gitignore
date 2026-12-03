@@ -1,0 +1,16 @@
+data/raw/
+data/cache/
+data/private/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+*.duckdb
+*.egg-info/
+build/
+dist/
+
+# 생성 산출물 (python -m screener.report)
+output/

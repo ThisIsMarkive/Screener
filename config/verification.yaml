@@ -1,0 +1,8 @@
+# 공시 원문 대조 대상. 브랜드사 2 · ODM·OEM 2 · B2B 소재 1, 서로 다른 수집 경로를 거치도록 골랐다.
+# 코스맥스: 기업 페이지 종목(연결, 비지배 있음). 한국화장품제조: 연결 없음 → 별도재무제표 경로.
+# 아모레퍼시픽: 대형 연결. LG생활건강: 비중 예외·적자. 제이투케이바이오: B2B 소재 유일.
+universe: cosmetics
+fiscal_year: 2025
+screening_dir: output/screening/cosmetics_2026-12-02
+tickers: ["192820", "003350", "090430", "051900", "420570"]
+out_dir: docs/verification

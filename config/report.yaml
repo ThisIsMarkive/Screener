@@ -1,0 +1,13 @@
+# 실데이터 리포트 기본 입력. `python -m screener.report`가 이 값을 쓴다.
+# screening_dir: `python -m screener.collect screen` 산출물 폴더(git 제외 output/ 아래).
+# company: 기업 페이지 종목(예시). config/company/{ticker}.yaml 주석 입력이 있어야 한다.
+screening_dir: output/screening/cosmetics_2026-12-02
+company: "192820"
+
+# r × g 판정 분포 표 격자(스크리닝 r은 자동으로 추가). g 범위는 민감도 0~4%.
+verdict_grid:
+  r_values: [0.09, 0.10, 0.11, 0.12, 0.13, 0.14]
+  g_values: [0.0, 0.01, 0.02, 0.03, 0.04]
+
+display:
+  pbr_axis_cap: 10   # 산점도 PBR 축 상한(넘는 종목은 위 가장자리에 실제 값과 함께 표시)

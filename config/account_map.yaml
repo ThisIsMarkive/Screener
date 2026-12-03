@@ -1,0 +1,82 @@
+# DART 재무제표 계정 매핑
+# 표준 계정 ID(ids)를 먼저 찾고, 없으면 계정명(names, 공백 무시 정확 일치)으로 찾는다.
+# statements: 이 항목을 찾을 재무제표 구분(sj_div). 앞에 있는 표를 우선한다.
+#   BS 재무상태표, IS 손익계산서, CIS 포괄손익계산서
+# owner_only: 연결 기준 지배주주 귀속 항목. 별도재무제표(OFS)에는 없으므로 전체 값으로 대체하고 표시한다.
+# required: 스크리닝(ROE·PBR·PER)에 꼭 필요한 항목. 없으면 해당 종목은 판정 불가.
+
+fields:
+  revenue:
+    statements: [IS, CIS]
+    ids: [ifrs-full_Revenue]
+    names: [매출액, 수익(매출액), 영업수익, 매출, 수익]
+  operating_income:
+    statements: [IS, CIS]
+    ids: [dart_OperatingIncomeLoss]
+    names: [영업이익, 영업이익(손실), 영업손실, 영업손익]
+  pretax_income:
+    statements: [IS, CIS]
+    ids: [ifrs-full_ProfitLossBeforeTax]
+    names: [법인세비용차감전순이익, 법인세비용차감전순이익(손실), 법인세차감전순이익, 법인세비용차감전계속영업이익]
+  income_tax:
+    statements: [IS, CIS]
+    ids: [ifrs-full_IncomeTaxExpenseContinuingOperations]
+    names: [법인세비용, 법인세비용(수익), 법인세수익(비용)]
+  net_income:
+    statements: [IS, CIS]
+    ids: [ifrs-full_ProfitLoss]
+    names: [당기순이익, 당기순이익(손실), 당기순손익, 연결당기순이익]
+  net_income_owner:
+    statements: [IS, CIS]
+    ids: [ifrs-full_ProfitLossAttributableToOwnersOfParent]
+    # '지배기업 소유주지분' 같은 짧은 이름은 총포괄손익 귀속 행과 겹치므로 넣지 않는다.
+    names: [지배기업의 소유주에게 귀속되는 당기순이익, 지배기업의 소유주에게 귀속되는 당기순이익(손실), 지배기업소유주지분순이익]
+    owner_only: true
+    fallback: net_income
+    required: true
+  net_income_nci:
+    statements: [IS, CIS]
+    ids: [ifrs-full_ProfitLossAttributableToNoncontrollingInterests]
+    names: [비지배지분에 귀속되는 당기순이익, 비지배지분에 귀속되는 당기순이익(손실)]
+  total_assets:
+    statements: [BS]
+    ids: [ifrs-full_Assets]
+    names: [자산총계]
+  total_liabilities:
+    statements: [BS]
+    ids: [ifrs-full_Liabilities]
+    names: [부채총계]
+  equity_total:
+    statements: [BS]
+    ids: [ifrs-full_Equity]
+    names: [자본총계]
+  equity_owner:
+    statements: [BS]
+    ids: [ifrs-full_EquityAttributableToOwnersOfParent]
+    names: [지배기업의 소유주에게 귀속되는 지분, 지배기업의 소유주에게 귀속되는 자본, 지배기업 소유주지분, 지배기업소유주지분]
+    owner_only: true
+    fallback: equity_total
+    required: true
+  noncontrolling_interests:
+    statements: [BS]
+    ids: [ifrs-full_NoncontrollingInterests]
+    names: [비지배지분]
+  cash:
+    statements: [BS]
+    ids: [ifrs-full_CashAndCashEquivalents]
+    names: [현금및현금성자산]
+  # 투하자본 비영업자산. 이자부부채는 회사마다 재무상태표 표시가 달라(예: 코스맥스는 '단기금융부채'에
+  # 미지급금이 섞임) 계정 매핑으로 읽지 않고 config/company/{ticker}.yaml에 주석 값을 인용과 함께 기록한다.
+  # 회사마다 단기투자자산·단기금융상품을 따로 적는 경우가 있어(합산 필요) 한 줄로 표시하는 '단기금융자산'만 읽는다.
+  short_term_financial_assets:
+    statements: [BS]
+    ids: [ifrs-full_CurrentFinancialAssets]
+    names: [단기금융자산]
+  long_term_financial_assets:
+    statements: [BS]
+    ids: [ifrs-full_NoncurrentFinancialAssets]
+    names: [장기금융자산]
+  investments_in_associates:
+    statements: [BS]
+    ids: [ifrs-full_InvestmentAccountedForUsingEquityMethod, ifrs-full_InvestmentsInAssociates]
+    names: [관계기업및공동기업투자자산, 관계기업투자, 관계기업및공동기업투자, 관계기업투자주식]
